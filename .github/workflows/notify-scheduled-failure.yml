@@ -1,0 +1,36 @@
+# Reusable workflow: open or update an issue when a scheduled CI run fails.
+# The caller job needs `permissions: issues: write` and should only run on
+# `github.event_name == 'schedule'`. Call it with
+# `uses: diagrid-labs/.github/.github/workflows/notify-scheduled-failure.yml@v1`.
+name: Notify scheduled failure
+
+on:
+  workflow_call:
+
+permissions:
+  issues: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label="ci-scheduled-failure"
+          existing="$(gh issue list --label "$label" --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [[ -n "$existing" ]]; then
+            gh issue comment "$existing" --body "Scheduled CI failed again: $RUN_URL"
+            echo "Commented on issue #$existing"
+          else
+            gh label create "$label" --color D93F0B --description "Scheduled CI run failed" 2>/dev/null || true
+            gh issue create \
+              --title "Scheduled CI failed" \
+              --label "$label" \
+              --assignee marcduiker \
+              --body "The scheduled CI run failed: $RUN_URL"
+          fi

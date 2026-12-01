@@ -1,0 +1,9 @@
+version: 1
+common:
+  resourcesPath: ./components
+apps:
+  - appID: selftest
+    appDirPath: ./App
+    appPort: 5099
+    daprHTTPPort: 3599
+    command: ["dotnet", "run", "--urls", "http://localhost:5099"]

@@ -1,0 +1,7 @@
+bin/
+obj/
+*.db
+.ci-shared/
+.dapr/
+*.db-shm
+*.db-wal
