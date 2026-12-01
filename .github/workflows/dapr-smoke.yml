@@ -54,24 +54,50 @@ jobs:
         with:
           global-json-file: ${{ inputs.global-json-file }}
 
+      # The install and init steps download from GitHub releases, raw.githubusercontent.com
+      # and container registries, which fail now and then (for example curl error 618).
+      # Each one gets 3 attempts with a growing pause, so a blip doesn't turn the run red.
       - name: Install the Dapr CLI
         env:
           DAPR_CLI_VERSION: ${{ inputs.dapr-cli-version }}
         run: |
-          curl -fsSL "https://raw.githubusercontent.com/dapr/cli/v${DAPR_CLI_VERSION}/install/install.sh" | /bin/bash -s "${DAPR_CLI_VERSION}"
+          for attempt in 1 2 3; do
+            if curl -fsSL "https://raw.githubusercontent.com/dapr/cli/v${DAPR_CLI_VERSION}/install/install.sh" | /bin/bash -s "${DAPR_CLI_VERSION}"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then echo "::error::Dapr CLI install failed 3 times"; exit 1; fi
+            echo "::warning::Dapr CLI install attempt $attempt failed, retrying"
+            sleep $((attempt * 15))
+          done
           dapr --version
 
       - name: Initialize Dapr
         env:
           DAPR_RUNTIME_VERSION: ${{ inputs.dapr-runtime-version }}
-        run: dapr init --runtime-version "$DAPR_RUNTIME_VERSION"
+        run: |
+          for attempt in 1 2 3; do
+            if dapr init --runtime-version "$DAPR_RUNTIME_VERSION"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then echo "::error::dapr init failed 3 times"; exit 1; fi
+            echo "::warning::dapr init attempt $attempt failed, cleaning up and retrying"
+            dapr uninstall --all || true
+            sleep $((attempt * 15))
+          done
 
       - name: Install the Aspire CLI
         if: inputs.aspire-cli-version != ''
         env:
           ASPIRE_CLI_VERSION: ${{ inputs.aspire-cli-version }}
         run: |
-          curl -fsSL https://aka.ms/aspire/get/install.sh | bash -s -- --version "$ASPIRE_CLI_VERSION"
+          for attempt in 1 2 3; do
+            if curl -fsSL https://aka.ms/aspire/get/install.sh | bash -s -- --version "$ASPIRE_CLI_VERSION"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then echo "::error::Aspire CLI install failed 3 times"; exit 1; fi
+            echo "::warning::Aspire CLI install attempt $attempt failed, retrying"
+            sleep $((attempt * 15))
+          done
           echo "$HOME/.aspire/bin" >> "$GITHUB_PATH"
           "$HOME/.aspire/bin/aspire" --version
 
