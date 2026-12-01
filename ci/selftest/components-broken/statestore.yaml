@@ -1,0 +1,12 @@
+# Used only when SELFTEST_BROKEN_COMPONENT=true: an unknown component type makes
+# daprd exit with a fatal error, which aspire-run-check.sh must report.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: statestore
+spec:
+  type: state.doesnotexist
+  version: v1
+  metadata:
+    - name: actorStateStore
+      value: "true"
