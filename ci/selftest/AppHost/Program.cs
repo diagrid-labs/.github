@@ -21,7 +21,7 @@ builder.AddProject<Projects.App>("app")
 // One-shot resources that exit 0, like a database migration or seed step. An
 // executable ends as Finished, a container as Exited.
 builder.AddExecutable("init-once", "sh", builder.AppHostDirectory, "-c", "echo init done");
-builder.AddContainer("init-container", "busybox", "1.37")
+builder.AddContainer("init-container", "busybox", "1.37.0")
     .WithEntrypoint("sh")
     .WithArgs("-c", "echo init done");
 
