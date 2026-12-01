@@ -120,6 +120,14 @@ Rules worth knowing:
   resource's URLs once it stops, so a service that exits 0 before the first poll is not
   caught.
 
+## Changes in v1.2
+
+`dapr-smoke.yml` retries the Dapr CLI install, `dapr init` and the Aspire CLI install up to
+3 times, pausing 15 s and then 30 s between attempts. Before it retries a failed
+`dapr init`, it cleans up with `dapr uninstall --all`. A one-off download error no longer
+fails the run or opens a "Scheduled CI failed" issue. Inputs and behavior are otherwise
+unchanged.
+
 ## Changes in v1.1
 
 The interface is unchanged: the same arguments, exit codes, `DEMO_CI` and process-group
