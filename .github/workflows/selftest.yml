@@ -26,10 +26,11 @@ jobs:
   build:
     uses: ./.github/workflows/dotnet-build-test.yml
     with:
+      working-directory: ci/selftest
       build-targets: |
-        ci/selftest/App/App.csproj
-        ci/selftest/App.Tests/App.Tests.csproj
-      test-projects: ci/selftest/App.Tests/App.Tests.csproj
+        App/App.csproj
+        App.Tests/App.Tests.csproj
+      test-projects: App.Tests/App.Tests.csproj
       global-json-file: ci/selftest/global.json
 
   smoke:

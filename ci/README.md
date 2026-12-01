@@ -19,7 +19,8 @@ Callers pin to a tag (`@v1`), never `@main`.
 |---|---|---|
 | `build-targets` (required) | | Newline-separated `.sln`, `.slnx` or `.csproj` paths. |
 | `test-projects` | `""` | Newline-separated test project paths. Empty skips tests. |
-| `global-json-file` | `global.json` | The `global.json` that pins the .NET SDK. |
+| `global-json-file` | `global.json` | The `global.json` that pins the .NET SDK, relative to the repo root. |
+| `working-directory` | `.` | Folder the dotnet commands run in. Target paths are relative to it. The runner has a newer .NET SDK preinstalled, so the `global.json` must be in this folder or above it, or the pinned SDK isn't used. |
 
 xUnit v3 test projects on the .NET 10 SDK need the Microsoft.Testing.Platform
 runner. Opt in with this in `global.json`:

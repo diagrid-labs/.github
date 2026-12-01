@@ -14,9 +14,13 @@ on:
         type: string
         default: ""
       global-json-file:
-        description: "Path to the global.json that pins the .NET SDK."
+        description: "Path to the global.json that pins the .NET SDK, relative to the repo root."
         type: string
         default: "global.json"
+      working-directory:
+        description: "Folder the dotnet commands run in, relative to the repo root. The target paths are relative to it. Keep the global.json in it or above it."
+        type: string
+        default: "."
 
 permissions:
   contents: read
@@ -35,6 +39,7 @@ jobs:
           global-json-file: ${{ inputs.global-json-file }}
 
       - name: Restore
+        working-directory: ${{ inputs.working-directory }}
         env:
           TARGETS: ${{ inputs.build-targets }}
         run: |
@@ -46,6 +51,7 @@ jobs:
           done <<<"$TARGETS"
 
       - name: Build
+        working-directory: ${{ inputs.working-directory }}
         env:
           TARGETS: ${{ inputs.build-targets }}
         run: |
@@ -58,9 +64,10 @@ jobs:
 
       - name: Test
         if: inputs.test-projects != ''
+        working-directory: ${{ inputs.working-directory }}
         env:
           PROJECTS: ${{ inputs.test-projects }}
-          GLOBAL_JSON: ${{ inputs.global-json-file }}
+          GLOBAL_JSON: ${{ github.workspace }}/${{ inputs.global-json-file }}
         run: |
           # On .NET 10, xUnit v3 test projects need the Microsoft.Testing.Platform runner,
           # which global.json opts into with "test": { "runner": "Microsoft.Testing.Platform" }.
