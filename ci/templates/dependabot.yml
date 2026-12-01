@@ -31,8 +31,8 @@ updates:
     schedule:
       interval: weekly
 
-  # TODO: keep this block only where a Dockerfile exists, and point it at its folder.
-  - package-ecosystem: docker
-    directory: "/"
-    schedule:
-      interval: weekly
+  # Enable this block only where the repo has a Dockerfile, and point it at its folder.
+  # - package-ecosystem: docker
+  #   directory: "/"
+  #   schedule:
+  #     interval: weekly

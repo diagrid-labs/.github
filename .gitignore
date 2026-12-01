@@ -5,3 +5,4 @@ obj/
 .dapr/
 *.db-shm
 *.db-wal
+aspire.config.json

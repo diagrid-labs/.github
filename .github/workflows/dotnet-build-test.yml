@@ -17,6 +17,10 @@ on:
         description: "Path to the global.json that pins the .NET SDK, relative to the repo root."
         type: string
         default: "global.json"
+      artifact-name:
+        description: "Name of the uploaded test results artifact. The default is derived from the inputs, so it is unique per call when a caller uses this workflow more than once in a run."
+        type: string
+        default: ""
       working-directory:
         description: "Folder the dotnet commands run in, relative to the repo root. The target paths are relative to it. Keep the global.json in it or above it."
         type: string
@@ -89,10 +93,24 @@ jobs:
             echo "::endgroup::"
           done <<<"$PROJECTS"
 
+      - name: Name the test results artifact
+        id: artifact
+        if: ${{ !cancelled() && inputs.test-projects != '' }}
+        env:
+          NAME: ${{ inputs.artifact-name }}
+          KEY: ${{ inputs.working-directory }}|${{ inputs.build-targets }}|${{ inputs.test-projects }}
+        run: |
+          # github.job is the job id inside this workflow, the same for every call, so derive
+          # the default from the inputs that tell one call from another.
+          if [[ -z "$NAME" ]]; then
+            NAME="test-results-trx-$(printf '%s' "$KEY" | sha256sum | cut -c1-10)-${{ github.run_attempt }}"
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
       - name: Upload test results
         if: ${{ !cancelled() && inputs.test-projects != '' }}
         uses: actions/upload-artifact@v7
         with:
-          name: test-results-trx
+          name: ${{ steps.artifact.outputs.name }}
           path: ${{ runner.temp }}/trx/**/*.trx
           if-no-files-found: warn

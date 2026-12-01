@@ -17,7 +17,14 @@ for arg in "$@"; do
 done
 
 here="$(cd "$(dirname "$0")" && pwd)"
-shared="$(cd "$here/../.." && pwd)"
+# In CI the shared checkout is in .ci-shared/, which is what the demos use. Fall back to
+# this repo's own scripts for local runs.
+if [[ -d "$here/../../.ci-shared/ci" ]]; then
+  ci_dir="$(cd "$here/../../.ci-shared/ci" && pwd)"
+else
+  ci_dir="$(cd "$here/.." && pwd)"
+fi
+echo "Using shared scripts from $ci_dir"
 port=3599
 log="$(mktemp)"
 
@@ -39,7 +46,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 143' TERM INT
 
-if ! "$shared/ci/wait-for-http.sh" "http://localhost:$port/v1.0/healthz" 120; then
+if ! "$ci_dir/wait-for-http.sh" "http://localhost:$port/v1.0/healthz" 120; then
   echo "Dapr sidecar did not become healthy. dapr run output:"
   cat "$log"
   exit 1
@@ -49,7 +56,7 @@ id="selftest-$(date +%s)-$$"
 curl -fsS -X POST "http://localhost:$port/v1.0/workflows/dapr/HelloWorkflow/start?instanceID=$id" \
   -H 'Content-Type: application/json' -d '"Dapr"'
 echo
-"$shared/ci/wait-for-workflow.sh" "$port" "$id" 60 COMPLETED || { cat "$log"; exit 1; }
+"$ci_dir/wait-for-workflow.sh" "$port" "$id" 60 COMPLETED || { cat "$log"; exit 1; }
 echo "Smoke OK"
 
 if [[ "$slow" == true ]]; then

@@ -79,7 +79,8 @@ jobs:
         env:
           DEMO_CI: "true"
           SMOKE_COMMAND: ${{ inputs.smoke-command }}
-        run: bash -c "$SMOKE_COMMAND"
+        # -e and pipefail so any failing line of a multi-line command fails the step.
+        run: bash -eo pipefail -c "$SMOKE_COMMAND"
 
       - name: Name the logs artifact
         id: artifact

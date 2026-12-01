@@ -30,6 +30,7 @@ jobs:
       build-targets: |
         App/App.csproj
         App.Tests/App.Tests.csproj
+        AppHost/AppHost.csproj
       test-projects: App.Tests/App.Tests.csproj
       global-json-file: ci/selftest/global.json
 
@@ -46,8 +47,19 @@ jobs:
         || inputs.scenario == 'scheduled-failure' && 'echo Forced failure; exit 1'
         || 'aspire --version && ci/selftest/smoke.sh' }}
 
+  # Runs the shared aspire-run-check.sh from the .ci-shared checkout, as the demos do.
+  smoke-apphost:
+    needs: build
+    if: inputs.scenario == '' || inputs.scenario == 'normal'
+    uses: ./.github/workflows/dapr-smoke.yml
+    with:
+      global-json-file: ci/selftest/global.json
+      shared-ref: ${{ github.sha }}
+      aspire-cli-version: "13.6.5"
+      smoke-command: .ci-shared/ci/aspire-run-check.sh ci/selftest/AppHost/AppHost.csproj 240
+
   notify:
-    needs: [build, smoke]
+    needs: [build, smoke, smoke-apphost]
     if: failure() && (github.event_name == 'schedule' || inputs.scenario == 'scheduled-failure')
     permissions:
       issues: write

@@ -28,9 +28,12 @@ jobs:
             echo "Commented on issue #$existing"
           else
             gh label create "$label" --color D93F0B --description "Scheduled CI run failed" 2>/dev/null || true
-            gh issue create \
-              --title "Scheduled CI failed" \
-              --label "$label" \
-              --assignee marcduiker \
-              --body "The scheduled CI run failed: $RUN_URL"
+            title="Scheduled CI failed"
+            body="The scheduled CI run failed: $RUN_URL"
+            # The assignee can fail (for example when marcduiker can't be assigned here),
+            # so retry without it and mention them in the body instead.
+            if ! gh issue create --title "$title" --label "$label" --assignee marcduiker --body "$body"; then
+              echo "Creating the issue with an assignee failed, retrying without it."
+              gh issue create --title "$title" --label "$label" --body "$body"$'\n\n'"@marcduiker"
+            fi
           fi

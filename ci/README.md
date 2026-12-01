@@ -20,6 +20,7 @@ Callers pin to a tag (`@v1`), never `@main`.
 | `build-targets` (required) | | Newline-separated `.sln`, `.slnx` or `.csproj` paths. |
 | `test-projects` | `""` | Newline-separated test project paths. Empty skips tests. |
 | `global-json-file` | `global.json` | The `global.json` that pins the .NET SDK, relative to the repo root. |
+| `artifact-name` | `test-results-trx-<hash>-<attempt>` | Name of the uploaded `.trx` artifact. The default is derived from the inputs, so it is unique per call. |
 | `working-directory` | `.` | Folder the dotnet commands run in. Target paths are relative to it. The runner has a newer .NET SDK preinstalled, so the `global.json` must be in this folder or above it, or the pinned SDK isn't used. |
 
 xUnit v3 test projects on the .NET 10 SDK need the Microsoft.Testing.Platform
@@ -30,7 +31,13 @@ runner. Opt in with this in `global.json`:
 ```
 
 The workflow detects that setting and runs `dotnet test --project ... --report-xunit-trx`.
-Without it, it runs `dotnet test ... --logger trx`.
+Without it, it runs `dotnet test ... --logger trx`. The test step supports xUnit v3
+under Microsoft.Testing.Platform only: the `--report-xunit-trx` switch is
+xUnit-specific, and the VSTest branch isn't exercised by the self-test. MSTest and
+NUnit would need a different report switch.
+
+The test results artifact is named `test-results-trx-<hash of the inputs>-<attempt>` by default, which is
+unique per call. Set `artifact-name` when you need another name.
 
 ### `dapr-smoke.yml` inputs
 
@@ -40,7 +47,7 @@ Without it, it runs `dotnet test ... --logger trx`.
 | `dapr-runtime-version` | `1.19.2` | Passed to `dapr init --runtime-version`. |
 | `dapr-cli-version` | `1.19.1` | Dapr CLI version to install. |
 | `aspire-cli-version` | `""` | Exact Aspire CLI version to install, for example `13.6.5`. Empty skips it. |
-| `shared-ref` | `v1` | Ref of this repo checked out into `.ci-shared/`. |
+| `shared-ref` | `v1` | Ref of this repo checked out into `.ci-shared/`. It must match the `uses:` ref whenever a caller pins something other than `@v1`, or the scripts and the workflow come from different versions. |
 | `global-json-file` | `global.json` | The `global.json` that pins the .NET SDK. |
 
 On failure it uploads `~/.dapr/logs`, every `.dapr/logs` folder and every `*.log`
@@ -60,8 +67,10 @@ Available to the smoke command as `.ci-shared/ci/<script>`. All of them use `set
 - `wait-for-workflow.sh <dapr-http-port> <instance-id> <timeout-seconds> [expected-status]`:
   polls the Dapr workflow API until `runtimeStatus` equals the expected status
   (default `COMPLETED`). Fails on `FAILED`, `TERMINATED` or timeout.
-- `aspire-run-check.sh <apphost-csproj> <timeout-seconds>`: runs `aspire run`, waits
-  until every resource is running and healthy, then stops it. Needs the Aspire CLI
+- `aspire-run-check.sh <apphost-csproj> <timeout-seconds>`: runs `aspire run` in its own
+  process group, waits until every resource is running and healthy, then stops it and
+  kills the whole group. A resource that is `Exited`, `FailedToStart`, `RuntimeUnhealthy`
+  or `Finished` with a non-zero exit code fails the check straight away. Needs the Aspire CLI
   (set `aspire-cli-version`) and the AppHost's SDK on a version the CLI can talk to.
 
 ## Using it in a demo repo
@@ -73,7 +82,8 @@ Available to the smoke command as `.ci-shared/ci/<script>`. All of them use `set
 ## Self-test
 
 `.github/workflows/selftest.yml` calls the three workflows against the fixture in
-`ci/selftest/` on every PR that touches `.github/workflows/` or `ci/`. Run the
+`ci/selftest/` (a Dapr workflow app plus an Aspire AppHost with a Dapr sidecar, checked
+with `.ci-shared/ci/aspire-run-check.sh`) on every PR that touches `.github/workflows/` or `ci/`. Run the
 extra scenarios from the Actions tab with `workflow_dispatch`:
 
 - `broken-component`: the smoke run must fail and upload the logs artifact.
