@@ -1,0 +1,116 @@
+# Reusable workflow: restore, build and unit test .NET projects.
+# Call it with `uses: diagrid-labs/.github/.github/workflows/dotnet-build-test.yml@v1`.
+name: .NET build and test
+
+on:
+  workflow_call:
+    inputs:
+      build-targets:
+        description: "Newline-separated .sln, .slnx or .csproj paths to build."
+        type: string
+        required: true
+      test-projects:
+        description: "Newline-separated test project paths. Leave empty to skip tests."
+        type: string
+        default: ""
+      global-json-file:
+        description: "Path to the global.json that pins the .NET SDK, relative to the repo root."
+        type: string
+        default: "global.json"
+      artifact-name:
+        description: "Name of the uploaded test results artifact. The default is derived from the inputs, so it is unique per call when a caller uses this workflow more than once in a run."
+        type: string
+        default: ""
+      working-directory:
+        description: "Folder the dotnet commands run in, relative to the repo root. The target paths are relative to it. Keep the global.json in it or above it."
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Set up .NET from global.json
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: ${{ inputs.global-json-file }}
+
+      - name: Restore
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          TARGETS: ${{ inputs.build-targets }}
+        run: |
+          while IFS= read -r target; do
+            [[ -z "${target// /}" ]] && continue
+            echo "::group::dotnet restore $target"
+            dotnet restore "$target"
+            echo "::endgroup::"
+          done <<<"$TARGETS"
+
+      - name: Build
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          TARGETS: ${{ inputs.build-targets }}
+        run: |
+          while IFS= read -r target; do
+            [[ -z "${target// /}" ]] && continue
+            echo "::group::dotnet build $target"
+            dotnet build "$target" -c Release --no-restore
+            echo "::endgroup::"
+          done <<<"$TARGETS"
+
+      - name: Test
+        if: inputs.test-projects != ''
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          PROJECTS: ${{ inputs.test-projects }}
+          GLOBAL_JSON: ${{ github.workspace }}/${{ inputs.global-json-file }}
+        run: |
+          # On .NET 10, xUnit v3 test projects need the Microsoft.Testing.Platform runner,
+          # which global.json opts into with "test": { "runner": "Microsoft.Testing.Platform" }.
+          # That mode takes --project and a different TRX switch than the VSTest mode.
+          if grep -q 'Microsoft.Testing.Platform' "$GLOBAL_JSON"; then
+            mode="mtp"
+          else
+            mode="vstest"
+          fi
+          echo "Test runner mode: $mode"
+          while IFS= read -r project; do
+            [[ -z "${project// /}" ]] && continue
+            echo "::group::dotnet test $project"
+            if [[ "$mode" == "mtp" ]]; then
+              dotnet test --project "$project" -c Release --no-build --report-xunit-trx --results-directory "$RUNNER_TEMP/trx"
+            else
+              dotnet test "$project" -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/trx"
+            fi
+            echo "::endgroup::"
+          done <<<"$PROJECTS"
+
+      - name: Name the test results artifact
+        id: artifact
+        if: ${{ !cancelled() && inputs.test-projects != '' }}
+        env:
+          NAME: ${{ inputs.artifact-name }}
+          KEY: ${{ inputs.working-directory }}|${{ inputs.build-targets }}|${{ inputs.test-projects }}
+        run: |
+          # github.job is the job id inside this workflow, the same for every call, so derive
+          # the default from the inputs that tell one call from another.
+          if [[ -z "$NAME" ]]; then
+            NAME="test-results-trx-$(printf '%s' "$KEY" | sha256sum | cut -c1-10)-${{ github.run_attempt }}"
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload test results
+        if: ${{ !cancelled() && inputs.test-projects != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: ${{ runner.temp }}/trx/**/*.trx
+          if-no-files-found: warn

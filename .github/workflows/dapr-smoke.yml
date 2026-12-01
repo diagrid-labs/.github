@@ -1,0 +1,106 @@
+# Reusable workflow: install Dapr (and optionally the Aspire CLI), then run a
+# smoke command from the repo root. Call it with
+# `uses: diagrid-labs/.github/.github/workflows/dapr-smoke.yml@v1`.
+name: Dapr smoke run
+
+on:
+  workflow_call:
+    inputs:
+      smoke-command:
+        description: "Shell command run from the repo root. DEMO_CI=true is set. The shared scripts are in .ci-shared/ci/."
+        type: string
+        required: true
+      dapr-runtime-version:
+        description: "Dapr runtime version passed to dapr init."
+        type: string
+        default: "1.19.2"
+      dapr-cli-version:
+        description: "Dapr CLI version to install."
+        type: string
+        default: "1.19.1"
+      aspire-cli-version:
+        description: "Aspire CLI version to install, for example 13.6.5. Leave empty to skip."
+        type: string
+        default: ""
+      shared-ref:
+        description: "Ref of diagrid-labs/.github checked out into .ci-shared/. Callers use the default."
+        type: string
+        default: "v1"
+      global-json-file:
+        description: "Path to the global.json that pins the .NET SDK."
+        type: string
+        default: "global.json"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Check out the shared CI scripts
+        uses: actions/checkout@v7
+        with:
+          repository: diagrid-labs/.github
+          ref: ${{ inputs.shared-ref }}
+          path: .ci-shared
+
+      - name: Set up .NET from global.json
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: ${{ inputs.global-json-file }}
+
+      - name: Install the Dapr CLI
+        env:
+          DAPR_CLI_VERSION: ${{ inputs.dapr-cli-version }}
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/dapr/cli/v${DAPR_CLI_VERSION}/install/install.sh" | /bin/bash -s "${DAPR_CLI_VERSION}"
+          dapr --version
+
+      - name: Initialize Dapr
+        env:
+          DAPR_RUNTIME_VERSION: ${{ inputs.dapr-runtime-version }}
+        run: dapr init --runtime-version "$DAPR_RUNTIME_VERSION"
+
+      - name: Install the Aspire CLI
+        if: inputs.aspire-cli-version != ''
+        env:
+          ASPIRE_CLI_VERSION: ${{ inputs.aspire-cli-version }}
+        run: |
+          curl -fsSL https://aka.ms/aspire/get/install.sh | bash -s -- --version "$ASPIRE_CLI_VERSION"
+          echo "$HOME/.aspire/bin" >> "$GITHUB_PATH"
+          "$HOME/.aspire/bin/aspire" --version
+
+      - name: Run the smoke command
+        env:
+          DEMO_CI: "true"
+          SMOKE_COMMAND: ${{ inputs.smoke-command }}
+        # -e and pipefail so any failing line of a multi-line command fails the step.
+        run: bash -eo pipefail -c "$SMOKE_COMMAND"
+
+      - name: Name the logs artifact
+        id: artifact
+        if: failure()
+        env:
+          SMOKE_COMMAND: ${{ inputs.smoke-command }}
+        run: |
+          # Matrix callers run this workflow once per entry, so make the name unique per command.
+          hash="$(printf '%s' "$SMOKE_COMMAND" | sha256sum | cut -c1-10)"
+          echo "name=smoke-logs-$hash-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: |
+            ~/.dapr/logs
+            **/.dapr/logs
+            **/*.log
+            !.ci-shared/**
+          include-hidden-files: true
+          if-no-files-found: ignore

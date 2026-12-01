@@ -1,0 +1,52 @@
+# Copy to .github/workflows/ci.yml in a demo repo and fill in the TODO parts.
+# See ci/README.md in diagrid-labs/.github for what each input does.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: diagrid-labs/.github/.github/workflows/dotnet-build-test.yml@v1
+    with:
+      # TODO: one .sln, .slnx or .csproj path per line.
+      build-targets: |
+        MyDemo/MyDemo.slnx
+      # TODO: one test project path per line. Remove the line if there are none.
+      test-projects: |
+        MyDemo/MyDemo.Tests/MyDemo.Tests.csproj
+
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # TODO: one entry per smoke target. The command runs from the repo root and
+          # can call the shared scripts in .ci-shared/ci/.
+          - name: dapr-run
+            command: MyDemo/smoke.sh
+            aspire-cli: "" # Set to e.g. "13.6.5" for entries that call aspire.
+          # - name: apphost
+          #   command: .ci-shared/ci/aspire-run-check.sh MyDemo/MyDemo.AppHost/MyDemo.AppHost.csproj 300
+          #   aspire-cli: "13.6.5"
+    name: smoke (${{ matrix.name }})
+    uses: diagrid-labs/.github/.github/workflows/dapr-smoke.yml@v1
+    with:
+      smoke-command: ${{ matrix.command }}
+      aspire-cli-version: ${{ matrix.aspire-cli }}
+
+  notify:
+    needs: [build, smoke]
+    if: failure() && github.event_name == 'schedule'
+    permissions:
+      issues: write
+    uses: diagrid-labs/.github/.github/workflows/notify-scheduled-failure.yml@v1

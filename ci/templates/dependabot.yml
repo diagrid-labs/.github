@@ -1,0 +1,38 @@
+# Copy to .github/dependabot.yml in a demo repo and fill in the TODO parts.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    # TODO: list every folder that has a project file.
+    directories:
+      - "/MyDemo/MyDemo.Api"
+      - "/MyDemo/MyDemo.AppHost"
+      - "/MyDemo/MyDemo.Tests"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "Dapr.*"
+      aspire:
+        patterns:
+          - "Aspire.*"
+          - "CommunityToolkit.Aspire.*"
+    ignore:
+      # Aspire stays on 13.x until the toolkit is stable on 17.
+      - dependency-name: "Aspire.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Aspire.AppHost.Sdk"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "CommunityToolkit.Aspire.*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  # Enable this block only where the repo has a Dockerfile, and point it at its folder.
+  # - package-ecosystem: docker
+  #   directory: "/"
+  #   schedule:
+  #     interval: weekly

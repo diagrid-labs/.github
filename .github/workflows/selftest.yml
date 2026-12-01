@@ -1,0 +1,66 @@
+# Self-test: calls the reusable workflows in this repo against the fixture in ci/selftest/.
+# Run the extra scenarios by hand with workflow_dispatch.
+name: Self-test reusable CI workflows
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "ci/**"
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: "normal, broken-component (smoke must fail), kill-halfway (cleanup check) or scheduled-failure (forced failure treated as a scheduled run)"
+        type: choice
+        default: normal
+        options:
+          - normal
+          - broken-component
+          - kill-halfway
+          - scheduled-failure
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/dotnet-build-test.yml
+    with:
+      working-directory: ci/selftest
+      build-targets: |
+        App/App.csproj
+        App.Tests/App.Tests.csproj
+        AppHost/AppHost.csproj
+      test-projects: App.Tests/App.Tests.csproj
+      global-json-file: ci/selftest/global.json
+
+  smoke:
+    needs: build
+    uses: ./.github/workflows/dapr-smoke.yml
+    with:
+      global-json-file: ci/selftest/global.json
+      shared-ref: ${{ github.sha }}
+      aspire-cli-version: "13.6.5"
+      smoke-command: >-
+        ${{ inputs.scenario == 'broken-component' && 'ci/selftest/smoke.sh --break-component'
+        || inputs.scenario == 'kill-halfway' && 'ci/selftest/kill-halfway.sh'
+        || inputs.scenario == 'scheduled-failure' && 'echo Forced failure; exit 1'
+        || 'aspire --version && ci/selftest/smoke.sh' }}
+
+  # Runs the shared aspire-run-check.sh from the .ci-shared checkout, as the demos do.
+  smoke-apphost:
+    needs: build
+    if: inputs.scenario == '' || inputs.scenario == 'normal'
+    uses: ./.github/workflows/dapr-smoke.yml
+    with:
+      global-json-file: ci/selftest/global.json
+      shared-ref: ${{ github.sha }}
+      aspire-cli-version: "13.6.5"
+      smoke-command: .ci-shared/ci/aspire-run-check.sh ci/selftest/AppHost/AppHost.csproj 240
+
+  notify:
+    needs: [build, smoke, smoke-apphost]
+    if: failure() && (github.event_name == 'schedule' || inputs.scenario == 'scheduled-failure')
+    permissions:
+      issues: write
+    uses: ./.github/workflows/notify-scheduled-failure.yml
