@@ -72,8 +72,40 @@ jobs:
       aspire-cli-version: "13.6.5"
       smoke-command: ci/selftest/expect-broken-component.sh 240
 
+  # The Java fixture in ci/selftest-java/: a Spring Boot app whose test starts daprd with
+  # Testcontainers, saves state and reads it back. Must go green.
+  java:
+    uses: ./.github/workflows/java-build-test.yml
+    with:
+      working-directory: ci/selftest-java
+
+  # A caller can't assert that a reusable workflow failed, so this runs the same steps inline
+  # with SELFTEST_BREAK=true, which makes the state test expect a wrong value. The job passes
+  # only when the build fails because of that assertion.
+  java-broken:
+    if: inputs.scenario == '' || inputs.scenario == 'normal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: ci/selftest-java/pom.xml
+
+      - name: Pre-pull daprd
+        run: docker pull daprio/daprd:1.19.2
+
+      - name: The build must fail on the broken test
+        run: ci/selftest-java/expect-broken.sh
+
   notify:
-    needs: [build, smoke, smoke-apphost, smoke-apphost-broken-component]
+    needs: [build, smoke, smoke-apphost, smoke-apphost-broken-component, java, java-broken]
     if: failure() && (github.event_name == 'schedule' || inputs.scenario == 'scheduled-failure')
     permissions:
       issues: write
