@@ -20,7 +20,6 @@ Free, self-paced, interactive tracks that run in your browser.
 | --- | --- |
 | [Dapr Workflow 101](https://www.diagrid.io/university/dapr-workflow) | Watch a workflow survive a crash, and run the task chaining, fan-out/fan-in and monitor patterns. |
 | [Dapr Workflows with Aspire](https://www.diagrid.io/university/dapr-workflows-dotnet-aspire) | Create an Aspire solution from an empty folder and write a fan-out/fan-in workflow in .NET. |
-| [Diagrid 101](https://www.diagrid.io/university/catalyst-101) | Run Dapr applications on Diagrid with the Diagrid CLI, managed pub/sub, KV store and the workflow engine. |
 
 ### Repos
 
