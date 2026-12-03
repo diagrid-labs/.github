@@ -10,6 +10,7 @@ Callers pin to a tag (`@v1`), never `@main`.
 | Workflow | Purpose |
 |---|---|
 | `dotnet-build-test.yml` | Restore, build in Release and run unit tests. Uploads the `.trx` results. |
+| `java-build-test.yml` | Sets up Temurin, pre-pulls the Dapr images, builds and tests with Maven. Uploads the surefire and failsafe reports on failure. |
 | `dapr-smoke.yml` | Installs Dapr (and optionally the Aspire CLI) and runs a smoke command from the repo root. |
 | `notify-scheduled-failure.yml` | Opens or updates a `Scheduled CI failed` issue when the weekly run fails. |
 
@@ -38,6 +39,23 @@ NUnit would need a different report switch.
 
 The test results artifact is named `test-results-trx-<hash of the inputs>-<attempt>` by default, which is
 unique per call. Set `artifact-name` when you need another name.
+
+### `java-build-test.yml` inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| `java-version` | `21` | Temurin JDK version. The Maven repository is cached by `actions/setup-java`. |
+| `working-directory` | `.` | Folder the Maven commands run in. |
+| `maven-args` | `-B verify` | Arguments for `./mvnw`. It uses `mvn` when the folder has no `mvnw`. |
+| `dapr-image-tag` | `1.19.2` | Tag of the daprd image the tests start. Exported as `DAPR_IMAGE_TAG`, which the tests read. |
+| `prepull-images` | `daprio/daprd` | Newline-separated image names pulled at `dapr-image-tag` before the tests, 3 attempts each. Add `daprio/placement` and `daprio/scheduler` if the tests start them on the same tag. |
+| `artifact-name` | `test-reports-java-<hash>-<attempt>` | Name of the reports artifact, uploaded on failure only. The default is derived from the inputs, so it is unique per call. |
+
+The job id is `build-test`, so a caller job named `build` shows up as `build / build-test`.
+The tests must read `DAPR_IMAGE_TAG` themselves (default `1.19.2`). Testcontainers rejects a
+daprd tag that differs from the SDK's default unless the image is declared compatible:
+`DockerImageName.parse("daprio/daprd:" + tag).asCompatibleSubstituteFor("daprio/daprd:1.19.1")`.
+See `ci/selftest-java/src/test/java/selftest/DaprStateTest.java`.
 
 ### `dapr-smoke.yml` inputs
 
@@ -120,6 +138,13 @@ Rules worth knowing:
   resource's URLs once it stops, so a service that exits 0 before the first poll is not
   caught.
 
+## Changes in v1.3
+
+Adds `java-build-test.yml` for the Java demos (Spring Boot and Quarkus). Nothing changes for
+the .NET workflows. The self-test has two new jobs: `java` must go green, and `java-broken`
+passes only when the build fails on a deliberately wrong assertion
+(`ci/selftest-java/expect-broken.sh`).
+
 ## Changes in v1.2
 
 `dapr-smoke.yml` retries the Dapr CLI install, `dapr init` and the Aspire CLI install up to
@@ -146,19 +171,27 @@ cleanup. Callers on `@v1` don't need changes.
 2. Copy `ci/templates/dependabot.yml` to `.github/dependabot.yml` and list the project folders.
 3. Add a `global.json` at the repo root.
 
+For a Java demo, copy `ci/templates/ci-java.yml` and `ci/templates/dependabot-java.yml` instead,
+and add a Maven wrapper (`mvn -N wrapper:wrapper`).
+
 ## Self-test
 
-`.github/workflows/selftest.yml` calls the three workflows against the fixture in
-`ci/selftest/` on every PR that touches `.github/workflows/` or `ci/`. The fixture is a
-Dapr workflow app plus an Aspire AppHost with a Dapr sidecar, an explicit-start resource
-and two one-shot resources that exit 0 (an executable and a container). Two jobs run
-`.ci-shared/ci/aspire-run-check.sh` on that AppHost:
+`.github/workflows/selftest.yml` calls the workflows against the fixtures in `ci/selftest/`
+and `ci/selftest-java/` on every PR that touches `.github/workflows/` or `ci/`.
+
+The .NET fixture is a Dapr workflow app plus an Aspire AppHost with a Dapr sidecar, an
+explicit-start resource and two one-shot resources that exit 0 (an executable and a
+container). Two jobs run `.ci-shared/ci/aspire-run-check.sh` on that AppHost:
 
 - `smoke-apphost`: the check must pass.
 - `smoke-apphost-broken-component`: `ci/selftest/expect-broken-component.sh` sets
   `SELFTEST_BROKEN_COMPONENT=true`, which points the sidecar at
   `ci/selftest/components-broken/`. The check must exit 1 because of the sidecar, not
   time out.
+
+The Java fixture is a Spring Boot app whose test starts daprd, placement and scheduler with
+Testcontainers, then saves and reads state. The `java` job must pass. `java-broken` runs
+`ci/selftest-java/expect-broken.sh` and passes only when the build fails on a wrong value.
 
 Run the extra scenarios from the Actions tab with `workflow_dispatch`:
 

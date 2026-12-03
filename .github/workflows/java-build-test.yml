@@ -1,0 +1,112 @@
+# Reusable workflow: build and test a Maven project, with Testcontainers-based Dapr tests.
+# Call it with `uses: diagrid-labs/.github/.github/workflows/java-build-test.yml@v1`.
+name: Java build and test
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        description: "Temurin JDK version to install."
+        type: string
+        default: "21"
+      working-directory:
+        description: "Folder the Maven commands run in, relative to the repo root."
+        type: string
+        default: "."
+      maven-args:
+        description: "Arguments passed to ./mvnw (or mvn when the folder has no wrapper)."
+        type: string
+        default: "-B verify"
+      dapr-image-tag:
+        description: "Tag of the daprd image the tests start with Testcontainers. Exported as DAPR_IMAGE_TAG."
+        type: string
+        default: "1.19.2"
+      prepull-images:
+        description: "Newline-separated image names pulled at dapr-image-tag before the tests run, so a slow pull doesn't time out a test. Add daprio/placement and daprio/scheduler when the tests use them and they are on the same tag."
+        type: string
+        default: "daprio/daprd"
+      artifact-name:
+        description: "Name of the uploaded test reports artifact, used on failure only. The default is derived from the inputs, so it is unique per call when a caller uses this workflow more than once in a run."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+          cache-dependency-path: ${{ inputs.working-directory }}/pom.xml
+
+      # Pulling from Docker Hub fails now and then. Each image gets 3 attempts with a growing
+      # pause, so a blip doesn't turn the run red.
+      - name: Pre-pull the Dapr images
+        env:
+          IMAGES: ${{ inputs.prepull-images }}
+          TAG: ${{ inputs.dapr-image-tag }}
+        run: |
+          while IFS= read -r image; do
+            image="${image// /}"
+            [[ -z "$image" ]] && continue
+            for attempt in 1 2 3; do
+              if docker pull "$image:$TAG"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then echo "::error::Pulling $image:$TAG failed 3 times"; exit 1; fi
+              echo "::warning::Pulling $image:$TAG attempt $attempt failed, retrying"
+              sleep $((attempt * 15))
+            done
+          done <<<"$IMAGES"
+
+      - name: Build and test
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          DAPR_IMAGE_TAG: ${{ inputs.dapr-image-tag }}
+          MAVEN_ARGS_INPUT: ${{ inputs.maven-args }}
+        run: |
+          if [[ -f ./mvnw ]]; then
+            chmod +x ./mvnw
+            mvn_cmd=./mvnw
+          else
+            mvn_cmd=mvn
+          fi
+          echo "Running $mvn_cmd $MAVEN_ARGS_INPUT"
+          # Unquoted on purpose: the input holds several arguments.
+          # shellcheck disable=SC2086
+          $mvn_cmd $MAVEN_ARGS_INPUT
+
+      - name: Name the test reports artifact
+        id: artifact
+        if: failure()
+        env:
+          NAME: ${{ inputs.artifact-name }}
+          KEY: ${{ inputs.working-directory }}|${{ inputs.maven-args }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          # github.job is the job id inside this workflow, the same for every call, so derive
+          # the default from the inputs that tell one call from another.
+          if [[ -z "$NAME" ]]; then
+            NAME="test-reports-java-$(printf '%s' "$KEY" | sha256sum | cut -c1-10)-${RUN_ATTEMPT}"
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: |
+            ${{ inputs.working-directory }}/**/target/surefire-reports/**
+            ${{ inputs.working-directory }}/**/target/failsafe-reports/**
+          if-no-files-found: warn

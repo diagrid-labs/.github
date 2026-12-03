@@ -1,0 +1,34 @@
+# Copy to .github/workflows/ci.yml in a Java demo repo and fill in the TODO parts.
+# See ci/README.md in diagrid-labs/.github for what each input does.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: diagrid-labs/.github/.github/workflows/java-build-test.yml@v1
+    with:
+      # TODO: folder with the pom.xml and mvnw, relative to the repo root.
+      working-directory: .
+      # The defaults are Java 21, `-B verify` and the daprio/daprd 1.19.2 image.
+      # Add daprio/placement and daprio/scheduler here when the tests start them on the same tag.
+      # prepull-images: |
+      #   daprio/daprd
+      #   daprio/placement
+      #   daprio/scheduler
+
+  notify:
+    needs: build
+    if: failure() && github.event_name == 'schedule'
+    permissions:
+      issues: write
+    uses: diagrid-labs/.github/.github/workflows/notify-scheduled-failure.yml@v1

@@ -1,0 +1,31 @@
+# Copy to .github/dependabot.yml in a Java demo repo and fill in the TODO parts.
+version: 2
+updates:
+  - package-ecosystem: maven
+    # TODO: list every folder that has a pom.xml.
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "io.dapr*"
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+      quarkus:
+        patterns:
+          - "io.quarkus*"
+          - "io.quarkiverse*"
+    ignore:
+      # TODO: hold back what stays on purpose, for example:
+      # Quarkus stays on 3.x.
+      # - dependency-name: "io.quarkus*"
+      #   update-types: ["version-update:semver-major"]
+      # Keep the Dapr SDK in step with the daprd image the tests pin (DAPR_IMAGE_TAG).
+      # - dependency-name: "io.dapr*"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
