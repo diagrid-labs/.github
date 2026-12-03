@@ -1,84 +1,102 @@
-# Welcome to Diagrid Labs
+# Diagrid Labs
 
-Hands-on workshops, sample applications and demos, all created by Diagrid.
+Workshops, sample applications and demos from Diagrid.
 
-## Start here
+[Diagrid](https://www.diagrid.io/platform) is a durable execution platform, built on open-source [Dapr](https://dapr.io/), a CNCF graduated project. It gives agents, workflows, MCP servers and apps:
 
-- [Advent of Workflow](https://www.diagrid.io/advent-of-workflow) - Twelve Dapr Workflow challenges, from 1 to 23 December 2026. The challenges are published in [advent-of-workflow](https://github.com/diagrid-labs/advent-of-workflow).
-- [Dapr Dev Dashboard](https://docs.diagrid.io/develop/local-development/dev-dashboard/) - A local dev tool that shows your Dapr apps, workflow runs, components and logs while you build. Most of the samples below explain how to use it.
-- [dapr-skills](https://github.com/diagrid-labs/dapr-skills) - AI skills that scaffold and review Dapr applications that use Workflow, Pub/Sub or Agents. They work in Claude Code and GitHub Copilot CLI.
-- [dapr-workflow-demos](https://github.com/diagrid-labs/dapr-workflow-demos) - Dapr Workflow patterns in .NET: chaining, fan-out/fan-in, monitor, external events and a complete checkout service.
+- **Durable execution**: they recover automatically from failures and resume where they stopped.
+- **Verifiable execution**: you can prove what ran.
+- **Security**: every workload has a cryptographic identity, and access is policy-based.
 
-## Learn Diagrid
+Diagrid works with any agent framework. Your code runs wherever you choose and calls Diagrid over the Dapr APIs. The samples below use the Dapr APIs and SDKs, and the **Runs on** column says whether a sample runs on Dapr OSS, on Diagrid, or on both.
 
-[Diagrid](https://www.diagrid.io/platform) keeps agents running and proves every action. Automatic recovery for agents, MCP servers, and workflows, with cryptographic proof of execution, lineage, and identity.
+## Durable workflows
 
-- [Dapr University: Running Dapr applications with Diagrid](https://www.diagrid.io/university/catalyst-101) - A free, self-paced, interactive track.
-- [Diagrid docs](https://docs.diagrid.io/concepts/what-is-diagrid/) - The Diagrid documentation.
+### Dapr University tracks
 
-Top diagrid-labs repos for Diagrid:
+Free, self-paced, interactive tracks that run in your browser.
 
-- [dapr-workflow-aspire-diagrid](https://github.com/diagrid-labs/dapr-workflow-aspire-diagrid) - Five short durable execution demos with Dapr Workflow, Aspire and Diagrid.
-- [catalyst-order-workflow-dotnet](https://github.com/diagrid-labs/catalyst-order-workflow-dotnet) - An e-commerce Aspire .NET demo that processes orders with Dapr Workflow, pub/sub, service invocation and state on Diagrid.
-- [secure-mcp-demo](https://github.com/diagrid-labs/secure-mcp-demo) - Per-operation MCP access control with Diagrid ACLs, plus Keycloak OIDC checks for destructive operations.
-- [diagrid-mcp-access](https://github.com/diagrid-labs/diagrid-mcp-access) - How to use Diagrid to govern access to MCP servers.
-- [diagrid-aspire](https://github.com/diagridio/diagrid-aspire) - The Diagrid integration for Aspire.
+| Track | What you'll learn |
+| --- | --- |
+| [Dapr Workflow 101](https://www.diagrid.io/university/dapr-workflow) | Watch a workflow survive a crash, and run the task chaining, fan-out/fan-in and monitor patterns. |
+| [Dapr Workflows with Aspire](https://www.diagrid.io/university/dapr-workflows-dotnet-aspire) | Create an Aspire solution from an empty folder and write a fan-out/fan-in workflow in .NET. |
+| [Diagrid 101](https://www.diagrid.io/university/catalyst-101) | Run Dapr applications on Diagrid with the Diagrid CLI, managed pub/sub, KV store and the workflow engine. |
 
-## Learn Dapr Workflow
+### Repos
 
-- [Dapr University: Dapr Workflow](https://www.diagrid.io/university/dapr-workflow) - Build reliable distributed applications with durable execution in this free, self-paced, interactive track.
-- [Dapr University: Build Dapr workflows in .NET with Aspire](https://www.diagrid.io/university/dapr-workflows-dotnet-aspire) - A free, self-paced, interactive track.
-- [Dapr docs: Workflow](https://docs.dapr.io/developing-applications/building-blocks/workflow/workflow-overview/) - The Workflow chapter of the Dapr docs.
+| Repo | Description | Language | Runs on |
+| --- | --- | --- | --- |
+| [dapr-workflow-demos](https://github.com/diagrid-labs/dapr-workflow-demos) | The workflow patterns: chaining, fan-out/fan-in, monitor, external events and a complete checkout service. | C# | Dapr OSS |
+| [dapr-workflow-aspire-diagrid](https://github.com/diagrid-labs/dapr-workflow-aspire-diagrid) | Five short durable execution demos with Dapr Workflow and Aspire. | C#, Python | Dapr OSS, Diagrid |
+| [dapr-resiliency-and-durable-execution](https://github.com/diagrid-labs/dapr-resiliency-and-durable-execution) | Resiliency policies and durable execution with Dapr Workflow. | C# | Dapr OSS |
+| [dapr-workflow-versioning](https://github.com/diagrid-labs/dapr-workflow-versioning) | Change a workflow while instances of the old version are still running. | C# | Dapr OSS |
+| [catalyst-order-workflow-dotnet](https://github.com/diagrid-labs/catalyst-order-workflow-dotnet) | An e-commerce Aspire demo that processes orders with Dapr Workflow, pub/sub, service invocation and state. | C# | Dapr OSS, Diagrid |
+| [workflow-patterns-spring-boot](https://github.com/diagrid-labs/workflow-patterns-spring-boot) | Dapr Workflow patterns in Spring Boot applications. | Java | Dapr OSS, Diagrid |
+| [diagrid-workflow-saga](https://github.com/diagrid-labs/diagrid-workflow-saga) | Saga orchestration with Dapr Workflow. | Python | Diagrid |
+| [diagrid-order-workflow](https://github.com/diagrid-labs/diagrid-order-workflow) | An order processing workflow built for Diagrid. | TypeScript, Python | Diagrid |
+| [dapr-workflow-stripe](https://github.com/diagrid-labs/dapr-workflow-stripe) | Stripe usage-based billing orchestrated by Dapr Workflow, including metered LLM calls. | C# | Dapr OSS |
 
-Top diagrid-labs repos for Dapr Workflow:
+More Dapr Workflow libraries, samples and resources are in [awesome-dapr-workflow](https://github.com/diagrid-labs/awesome-dapr-workflow).
 
-- [dapr-workflow-demos](https://github.com/diagrid-labs/dapr-workflow-demos) - The workflow patterns, from chaining to a complete checkout service.
-- [dapr-resiliency-and-durable-execution](https://github.com/diagrid-labs/dapr-resiliency-and-durable-execution) - Resiliency policies and durable execution with Dapr Workflow.
-- [dapr-workflow-versioning](https://github.com/diagrid-labs/dapr-workflow-versioning) - How to change a workflow while instances of the old version are still running.
-- [dapr-workflow-stripe](https://github.com/diagrid-labs/dapr-workflow-stripe) - Dapr Workflow in .NET orchestrating Stripe usage-based billing, including metered LLM calls.
-- [workflow-patterns-spring-boot](https://github.com/diagrid-labs/workflow-patterns-spring-boot) - Dapr Workflow patterns with Spring Boot and the Dapr Java SDK.
-- [awesome-dapr-workflow](https://github.com/diagrid-labs/awesome-dapr-workflow) - A curated list of Dapr Workflow libraries, samples and resources.
+## Durable agents
 
-## Build durable agents
+### Dapr University tracks
 
-- [Dapr University: Dapr Agents](https://www.diagrid.io/university/dapr-agents) - Build LLM-powered applications with tools and workflows in this free, self-paced, interactive track.
-- [Dapr University: Make Your Agent Production-Smart with Automatic Web Context](https://www.diagrid.io/university/dapr-agents-web-context) - Give your Dapr Agents automatic web context in this free, self-paced, interactive track.
-- [Dapr Agents docs](https://docs.dapr.io/developing-ai/dapr-agents/) - The Dapr Agents documentation.
+| Track | What you'll learn |
+| --- | --- |
+| [Dapr Agents](https://www.diagrid.io/university/dapr-agents) | Build agents with Dapr Agents: tool calls, MCP integration and agentic workflows. |
+| [Reliable MAF Agents](https://www.diagrid.io/university/ai-agents-maf) | Make Microsoft Agent Framework agents durable with Dapr Workflow: crash a .NET Aspire multi-agent app mid-run and watch it resume. |
+| [Reliable LangGraph Agents](https://www.diagrid.io/university/ai-agents-langgraph-supply-chain-attack) | Make a LangGraph agent durable with Dapr Workflow while it audits a Dependabot pull request for a supply-chain attack. |
+| [LangGraph Schedule Planner](https://www.diagrid.io/university/ai-agents-langgraph-schedule-planner) | Run a LangGraph graph as a durable Dapr Workflow and inspect its checkpoints. |
+| [Reliable DeepAgents](https://www.diagrid.io/university/ai-agents-deepagents) | Make a DeepAgents agent durable with Dapr Workflow while it investigates a GitHub issue. |
+| [Fix Outdated Agent Answers](https://www.diagrid.io/university/dapr-agents-web-context) | Give an expert agent web search results so it doesn't return stale answers. |
 
-Top diagrid-labs repos for durable agents:
+### Repos
 
-- [agent-durability-demo](https://github.com/diagrid-labs/agent-durability-demo) - 100 Dapr Agents drain 10 accounts to $200 each while chaos is injected, with exactly-once credits.
-- [diagrid-agent-factory](https://github.com/diagrid-labs/diagrid-agent-factory) - Issue-to-PR coding agents and a PR review bot, built on Dapr Workflow and Diagrid.
-- [diagrid-holmesgpt](https://github.com/diagrid-labs/diagrid-holmesgpt) - A durable SRE agent using HolmesGPT and Diagrid.
-- [durable-maf-agents-payments](https://github.com/diagrid-labs/durable-maf-agents-payments) - A durable invoice payment run with Microsoft Agent Framework and Dapr Workflow. Kill it mid-run and it resumes without repeating LLM calls or paying twice.
-- [diagrid-aspire-maf](https://github.com/diagrid-labs/diagrid-aspire-maf) - Reliable agent applications with Aspire, Microsoft Agent Framework and Diagrid.
-- [dapr-reliable-agentic-systems](https://github.com/diagrid-labs/dapr-reliable-agentic-systems) - Agentic AI applications with Dapr Workflow and the Dapr Conversation API.
+| Repo | Description | Language | Runs on |
+| --- | --- | --- | --- |
+| [agent-durability-demo](https://github.com/diagrid-labs/agent-durability-demo) | 100 Dapr Agents drain 10 accounts to $200 each while chaos is injected, with no account credited twice. | Python | Diagrid |
+| [durable-maf-agents-payments](https://github.com/diagrid-labs/durable-maf-agents-payments) | A durable invoice payment run with Microsoft Agent Framework and Dapr Workflow. It resumes after a crash without repeating LLM calls or paying twice. | C# | Dapr OSS, Diagrid |
+| [diagrid-aspire-maf](https://github.com/diagrid-labs/diagrid-aspire-maf) | Reliable agent applications with Aspire and Microsoft Agent Framework. | C# | Dapr OSS, Diagrid |
+| [diagrid-agent-factory](https://github.com/diagrid-labs/diagrid-agent-factory) | Issue-to-PR coding agents and a PR review bot, built on Dapr Workflow. | Python | Diagrid |
+| [diagrid-holmesgpt](https://github.com/diagrid-labs/diagrid-holmesgpt) | A durable SRE agent built with HolmesGPT. | Python | Diagrid |
+| [dapr-agents-diagrid-samples](https://github.com/diagrid-labs/dapr-agents-diagrid-samples) | Durable agents built with Dapr Agents. | Python | Diagrid |
+| [dapr-reliable-agentic-systems](https://github.com/diagrid-labs/dapr-reliable-agentic-systems) | Agentic AI applications with Dapr Workflow and the Dapr Conversation API. | C# | Dapr OSS |
+| [secure-mcp-demo](https://github.com/diagrid-labs/secure-mcp-demo) | Per-operation MCP access control with Diagrid ACLs, plus Keycloak OIDC checks for destructive operations. | Python | Diagrid |
+| [diagrid-mcp-access](https://github.com/diagrid-labs/diagrid-mcp-access) | Govern which agents can access which MCP servers. | Python | Diagrid |
 
-## Learn Dapr
+## Dapr APIs
 
-[Dapr](https://dapr.io/) is a set of APIs for communication, state, and workflow for building distributed systems. Dapr leverages industry best practices for security, resiliency, and observability, so you can focus on business logic.
+### Dapr University tracks
 
-- [Dapr University: Dapr 101](https://www.diagrid.io/university/dapr-101) - Learn the State Management, Service Invocation and Pub/Sub APIs in this free, self-paced, interactive track.
-- [All Dapr University tracks](https://www.diagrid.io/university) - Every free, self-paced track in one place.
-- [Dapr docs](https://docs.dapr.io/) - The Dapr documentation.
+| Track | What you'll learn |
+| --- | --- |
+| [Dapr 101](https://www.diagrid.io/university/dapr-101) | State management, service invocation and pub/sub in .NET, Python, Java or JavaScript. |
+| [Dapr Pub/Sub](https://www.diagrid.io/university/dapr-pubsub) | Declarative, programmatic and streaming subscriptions, CloudEvents and raw payloads. |
+| [Dapr Bindings](https://www.diagrid.io/university/dapr-bindings) | Trigger an app on a schedule with a cron input binding and run SQL through the PostgreSQL output binding. |
+| [Dapr Secrets](https://www.diagrid.io/university/dapr-secrets) | Read secrets from a secret store and scope them so only the right app can read them. |
+| [Dapr Actors](https://www.diagrid.io/university/dapr-actors) | Virtual actor activation and deactivation, and turn-based concurrency. |
 
-Top diagrid-labs repos for Dapr:
+### Repos
 
-- [dapr-workshop](https://github.com/diagrid-labs/dapr-workshop) - Hands-on challenges that introduce Dapr's most popular APIs.
-- [dapr-building-block-apis](https://github.com/diagrid-labs/dapr-building-block-apis) - Applications that demonstrate the Dapr building block APIs and resiliency.
-- [dapr-pub-sub-deep-dive](https://github.com/diagrid-labs/dapr-pub-sub-deep-dive) - Demo applications for the Dapr Pub/Sub deep dive.
-- [dapr-aspire-pub-sub-demo](https://github.com/diagrid-labs/dapr-aspire-pub-sub-demo) - A .NET Aspire demo of Dapr pub/sub bridging an MQTT broker (Mosquitto) to an AMQP broker (RabbitMQ).
-- [dapr-dotnet-actors](https://github.com/diagrid-labs/dapr-dotnet-actors) - Dapr virtual actors in .NET with a multi-app setup.
+| Repo | Description | Language | Runs on |
+| --- | --- | --- | --- |
+| [dapr-workshop](https://github.com/diagrid-labs/dapr-workshop) | Hands-on challenges that introduce the most popular Dapr APIs. | C#, Python | Dapr OSS |
+| [dapr-building-block-apis](https://github.com/diagrid-labs/dapr-building-block-apis) | Applications that demonstrate the Dapr building block APIs and resiliency. | C# | Dapr OSS |
+| [dapr-pub-sub-deep-dive](https://github.com/diagrid-labs/dapr-pub-sub-deep-dive) | Demo applications for the Dapr Pub/Sub deep dive. | C# | Dapr OSS |
+| [dapr-aspire-pub-sub-demo](https://github.com/diagrid-labs/dapr-aspire-pub-sub-demo) | Dapr pub/sub bridging an MQTT broker (Mosquitto) to an AMQP broker (RabbitMQ), in .NET Aspire. | C# | Dapr OSS |
+| [dapr-dotnet-actors](https://github.com/diagrid-labs/dapr-dotnet-actors) | Dapr virtual actors in .NET with a multi-app setup. | C# | Dapr OSS |
 
-## Webinars and blog posts
+## Tools and services
 
-- [Webinars](https://www.diagrid.io/webinars) - On-demand and upcoming Diagrid webinars.
-- [Blog posts](https://www.diagrid.io/blogs) - Articles and tutorials on the Diagrid blog.
+| Name | What it is |
+| --- | --- |
+| [Dapr Dev Dashboard](https://github.com/diagridio/dev-dashboard) | A free, open-source, local-only tool for inspecting Dapr apps and workflows during development. |
+| [dapr-skills](https://github.com/diagrid-labs/dapr-skills) | AI skills that scaffold and review Dapr applications that use Workflow, Pub/Sub or Agents, in Claude Code and GitHub Copilot CLI. |
+| [Dapr Ops Dashboard](https://docs.diagrid.io/dapr-open-source/dapr-ops-dashboard/) | A SaaS tool that automates the operational management of Dapr on Kubernetes: installation, upgrades, mTLS certificate rotation and visualization of Dapr across clusters. |
+| [Diagrid](https://www.diagrid.io/platform) | The durable execution platform for agents, workflows, MCP servers and apps, built on Dapr. |
+| [Dapr support](https://www.diagrid.io/dapr-support) | 24/7 Dapr support with a guaranteed one-hour response time for critical production issues, plus CVE patching and architectural design reviews. |
 
-## Other places you can find us
+## Find us
 
-- [Diagrid.io](https://www.diagrid.io/)
-- [X](https://x.com/diagridio)
-- [Bluesky](https://bsky.app/profile/diagrid.bsky.social)
-- [YouTube](https://www.youtube.com/@diagridio)
-- [LinkedIn](https://www.linkedin.com/company/diagrid-inc)
+[Diagrid.io](https://www.diagrid.io/) · [Blog](https://www.diagrid.io/blogs) · [Webinars](https://www.diagrid.io/webinars) · [YouTube](https://www.youtube.com/@diagridio) · [LinkedIn](https://www.linkedin.com/company/diagrid-inc) · [X](https://x.com/diagridio) · [Bluesky](https://bsky.app/profile/diagrid.bsky.social)
