@@ -176,17 +176,22 @@ and add a Maven wrapper (`mvn -N wrapper:wrapper`).
 
 ## Self-test
 
-`.github/workflows/selftest.yml` calls the workflows against the fixtures in
-`ci/selftest/` and `ci/selftest-java/` on every PR that touches `.github/workflows/` or `ci/`. The fixture is a
-Dapr workflow app plus an Aspire AppHost with a Dapr sidecar, an explicit-start resource
-and two one-shot resources that exit 0 (an executable and a container). Two jobs run
-`.ci-shared/ci/aspire-run-check.sh` on that AppHost:
+`.github/workflows/selftest.yml` calls the workflows against the fixtures in `ci/selftest/`
+and `ci/selftest-java/` on every PR that touches `.github/workflows/` or `ci/`.
+
+The .NET fixture is a Dapr workflow app plus an Aspire AppHost with a Dapr sidecar, an
+explicit-start resource and two one-shot resources that exit 0 (an executable and a
+container). Two jobs run `.ci-shared/ci/aspire-run-check.sh` on that AppHost:
 
 - `smoke-apphost`: the check must pass.
 - `smoke-apphost-broken-component`: `ci/selftest/expect-broken-component.sh` sets
   `SELFTEST_BROKEN_COMPONENT=true`, which points the sidecar at
   `ci/selftest/components-broken/`. The check must exit 1 because of the sidecar, not
   time out.
+
+The Java fixture is a Spring Boot app whose test starts daprd, placement and scheduler with
+Testcontainers, then saves and reads state. The `java` job must pass. `java-broken` runs
+`ci/selftest-java/expect-broken.sh` and passes only when the build fails on a wrong value.
 
 Run the extra scenarios from the Actions tab with `workflow_dispatch`:
 

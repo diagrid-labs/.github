@@ -16,7 +16,7 @@ import org.testcontainers.utility.DockerImageName;
 
 /**
  * Starts daprd in a container with the in-memory state store, saves a value and reads it back.
- * The daprd tag comes from DAPR_IMAGE_TAG (default 1.19.2). SELFTEST_BREAK=true makes the
+ * The daprd, placement and scheduler tags come from DAPR_IMAGE_TAG (default 1.19.2). SELFTEST_BREAK=true makes the
  * test expect a wrong value, so the build must fail.
  */
 class DaprStateTest {
@@ -25,6 +25,10 @@ class DaprStateTest {
 
   static final DaprContainer DAPR = new DaprContainer(
       DockerImageName.parse("daprio/daprd:" + TAG).asCompatibleSubstituteFor("daprio/daprd:1.19.1"))
+      .withPlacementImage(DockerImageName.parse("daprio/placement:" + TAG)
+          .asCompatibleSubstituteFor("daprio/placement:1.19.1"))
+      .withSchedulerImage(DockerImageName.parse("daprio/scheduler:" + TAG)
+          .asCompatibleSubstituteFor("daprio/scheduler:1.19.1"))
       .withAppName("selftest")
       .withComponent(new Component("kvstore", "state.in-memory", "v1", Map.of()));
 

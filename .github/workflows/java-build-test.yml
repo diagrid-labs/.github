@@ -92,11 +92,12 @@ jobs:
         env:
           NAME: ${{ inputs.artifact-name }}
           KEY: ${{ inputs.working-directory }}|${{ inputs.maven-args }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           # github.job is the job id inside this workflow, the same for every call, so derive
           # the default from the inputs that tell one call from another.
           if [[ -z "$NAME" ]]; then
-            NAME="test-reports-java-$(printf '%s' "$KEY" | sha256sum | cut -c1-10)-${{ github.run_attempt }}"
+            NAME="test-reports-java-$(printf '%s' "$KEY" | sha256sum | cut -c1-10)-${RUN_ATTEMPT}"
           fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 

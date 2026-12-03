@@ -78,8 +78,13 @@ jobs:
     uses: ./.github/workflows/java-build-test.yml
     with:
       working-directory: ci/selftest-java
+      prepull-images: |
+        daprio/daprd
+        daprio/placement
+        daprio/scheduler
 
   # A caller can't assert that a reusable workflow failed, so this runs the same steps inline
+  # (on purpose: the setup steps repeat those of java-build-test.yml, so keep the two in step)
   # with SELFTEST_BREAK=true, which makes the state test expect a wrong value. The job passes
   # only when the build fails because of that assertion.
   java-broken:
@@ -98,8 +103,11 @@ jobs:
           cache: maven
           cache-dependency-path: ci/selftest-java/pom.xml
 
-      - name: Pre-pull daprd
-        run: docker pull daprio/daprd:1.19.2
+      - name: Pre-pull daprd, placement and scheduler
+        run: |
+          for image in daprd placement scheduler; do
+            docker pull "daprio/${image}:1.19.2"
+          done
 
       - name: The build must fail on the broken test
         run: ci/selftest-java/expect-broken.sh
